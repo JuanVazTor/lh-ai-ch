@@ -114,6 +114,19 @@ body {
   font-size: 0.875rem;
 }
 
+.document-tag-wrapper {
+  display: flex;
+  margin-top: .5rem;
+  gap: .5rem;
+}
+
+.document-tag {
+  font-size: 0.6rem;
+  background: #e2e2e2;
+  padding: 5px;
+  border-radius: 10px;
+}
+
 .document-detail {
   background: white;
   padding: 2rem;

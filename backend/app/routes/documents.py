@@ -79,8 +79,6 @@ async def list_documents(db: AsyncSession = Depends(get_db)):
     )
     documents = result.scalars().all()
 
-    print(documents)
-
     response = []
     for doc in documents:
         status_result = await db.execute(

@@ -24,6 +24,13 @@ function DocumentList({ documents, loading, error }) {
               <div className="document-meta">
                 {doc.page_count} pages | {formatFileSize(doc.file_size)} | {doc.status}
               </div>
+              <div>
+                {doc.tags.length > 0 && 
+                  <div className="document-tag-wrapper">
+                    {doc.tags.map(tag => <span className="document-tag" key={tag.id}>{tag.label}</span>)}
+                  </div>
+                }
+              </div>
             </div>
             <div className="document-meta">
               {new Date(doc.created_at).toLocaleDateString()}
