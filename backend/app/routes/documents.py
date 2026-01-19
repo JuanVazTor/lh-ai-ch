@@ -103,7 +103,13 @@ async def list_documents(db: AsyncSession = Depends(get_db)):
 
 @router.get("/documents/{document_id}")
 async def get_document(document_id: int, db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Document).where(Document.id == document_id))
+    result = await db.execute(
+        select(Document).where(Document.id == document_id)
+        .options(
+            selectinload(Document.tags),
+            selectinload(Document.processing_status),
+        )
+    )
     document = result.scalar_one_or_none()
 
     if not document:
@@ -120,7 +126,8 @@ async def get_document(document_id: int, db: AsyncSession = Depends(get_db)):
         content=document.content,
         file_size=document.file_size,
         page_count=document.page_count,
-        status=status.status if status else "unknown",
+        tags=document.tags,
+        status=(document.processing_status.status if document.processing_status and document.processing_status.status else "unknown"),
         created_at=document.created_at,
     )
 

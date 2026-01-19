@@ -29,7 +29,7 @@ function DocumentList({ documents, loading, error }) {
                 {doc.tags.length > 0 && 
                     doc.tags.map(tag => <span className="document-tag" key={tag.id}>{tag.label}</span>)
                   }
-                <button className="document-tag document-tag-add-btn">+ Add tag</button>
+                <button className="document-tag document-tag-add-btn" onClick={(e) => {console.log(e)}}>+ Add tag</button>
                 </div>
               </div>
             </div>
