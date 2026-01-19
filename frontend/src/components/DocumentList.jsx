@@ -25,11 +25,12 @@ function DocumentList({ documents, loading, error }) {
                 {doc.page_count} pages | {formatFileSize(doc.file_size)} | {doc.status}
               </div>
               <div>
+                <div className="document-tag-wrapper">
                 {doc.tags.length > 0 && 
-                  <div className="document-tag-wrapper">
-                    {doc.tags.map(tag => <span className="document-tag" key={tag.id}>{tag.label}</span>)}
-                  </div>
-                }
+                    doc.tags.map(tag => <span className="document-tag" key={tag.id}>{tag.label}</span>)
+                  }
+                <button className="document-tag document-tag-add-btn">+ Add tag</button>
+                </div>
               </div>
             </div>
             <div className="document-meta">

@@ -125,7 +125,19 @@ body {
   background: #e2e2e2;
   padding: 5px;
   border-radius: 10px;
+  border: none;
+  min-width: 2rem;
 }
+
+.document-tag.document-tag-add-btn {
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.document-tag.document-tag-add-btn:hover {
+  background: #bebebe;
+  transform: scale(1.05);
+} 
 
 .document-detail {
   background: white;
