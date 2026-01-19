@@ -35,3 +35,8 @@ export async function searchDocuments(query) {
   const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
   return response.json();
 }
+
+export async function getAvailableTags() {
+  const response = await fetch(`${API_BASE}/tags`)
+  return response.json()
+}

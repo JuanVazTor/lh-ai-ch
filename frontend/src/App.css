@@ -87,6 +87,10 @@ body {
   font-size: 1.25rem;
 }
 
+.document-list-filters {
+  padding: 1rem 1.5rem;
+}
+
 .document-item {
   padding: 1rem 1.5rem;
   border-bottom: 1px solid #eee;
@@ -282,4 +286,14 @@ body {
   text-align: center;
   padding: 3rem;
   color: #7f8c8d;
+}
+
+.nav {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.nav .nav-item {
+  color: #fff;
 }
