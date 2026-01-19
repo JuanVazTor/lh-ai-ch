@@ -3,6 +3,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, UploadFile, HTTPException
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -73,8 +74,12 @@ async def upload_document(file: UploadFile, db: AsyncSession = Depends(get_db)):
 
 @router.get("/documents")
 async def list_documents(db: AsyncSession = Depends(get_db)):
-    result = await db.execute(select(Document))
+    result = await db.execute(
+        select(Document).options(selectinload(Document.tags))
+    )
     documents = result.scalars().all()
+
+    print(documents)
 
     response = []
     for doc in documents:
@@ -88,6 +93,7 @@ async def list_documents(db: AsyncSession = Depends(get_db)):
                 filename=doc.filename,
                 file_size=doc.file_size,
                 page_count=doc.page_count,
+                tags=doc.tags,
                 status=status.status if status else "unknown",
                 created_at=doc.created_at,
             )

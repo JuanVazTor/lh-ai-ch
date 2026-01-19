@@ -10,17 +10,23 @@ class DocumentBase(BaseModel):
 class DocumentCreate(DocumentBase):
     pass
 
+class Tag(BaseModel):
+    id: int
+    key: str
+    label: str
+    class Config:
+        from_attributes = True
 
 class DocumentResponse(DocumentBase):
     id: int
     file_size: Optional[int] = None
     page_count: Optional[int] = None
     status: str
+    tags: list[Tag]
     created_at: datetime
 
     class Config:
         from_attributes = True
-
 
 class DocumentDetail(DocumentResponse):
     content: Optional[str] = None
