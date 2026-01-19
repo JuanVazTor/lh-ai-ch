@@ -1,18 +1,40 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import Select from 'react-select'
 import { getAvailableTags } from '../api';
 
 function DocumentList({ documents, loading, error }) {
   const [tags, setTags] = useState([]);
+  const [selectedTags, setSelectedTags] = useState([]);
 
   const loadTags = async () => {
-    const tags = await getAvailableTags();
-    setTags(tags)
+    try {
+      const tags = await getAvailableTags();
+      setTags(tags.map(tag => ({
+        ...tag,
+        value: tag.id,
+        label: tag.label,
+      })))
+    } catch (err) {
+      console.error('Failed to load tags:', err);
+    }
   }
 
   useEffect(() => {
     loadTags()
   }, [])
+
+  const filteredDocuments = useMemo(() => {
+    if (selectedTags.length === 0) {
+      return documents;
+    }
+    
+    const selectedTagIds = selectedTags.map(tag => tag.value);
+    return documents.filter(doc => {
+      const docTagIds = doc.tags?.map(tag => tag.id) || [];
+      return selectedTagIds.some(tagId => docTagIds.includes(tagId));
+    });
+  }, [documents, selectedTags]);
 
   if (loading) {
     return <div className="loading">Loading documents...</div>
@@ -27,16 +49,25 @@ function DocumentList({ documents, loading, error }) {
       <h2>Documents</h2>
       <div className="document-list-filters">
         <h3>Filters</h3>
-        {/* <select name="tags-select" id="tag-select" multiple>
-          {tags.length && tags.map(tag => <option key={tag.id} value={tag.id}>{tag.label}</option>)}
-        </select> */}
+        <Select 
+          options={tags}
+          isMulti
+          value={selectedTags}
+          onChange={(tags) => {
+            setSelectedTags(tags)
+          }}
+          placeholder="Select tags to filter..."
+          isClearable
+        />
       </div>
-      {documents.length === 0 ? (
+      {filteredDocuments.length === 0 ? (
         <div className="empty-state">
-          No documents uploaded yet. Upload a PDF to get started.
+          {selectedTags.length > 0 
+            ? "No documents match the selected tags."
+            : "No documents uploaded yet. Upload a PDF to get started."}
         </div>
       ) : (
-        documents.map(doc => (
+        filteredDocuments.map(doc => (
           <div key={doc.id} className="document-item">
             <div>
               <Link to={`/documents/${doc.id}`}>{doc.filename}</Link>
@@ -45,7 +76,7 @@ function DocumentList({ documents, loading, error }) {
               </div>
               <div>
                 <div className="document-tag-wrapper">
-                {doc.tags.length > 0 && 
+                {doc.tags && doc.tags.length > 0 && 
                     doc.tags.map(tag => <span className="document-tag" key={tag.id}>{tag.label}</span>)
                   }
                 <button className="document-tag document-tag-add-btn" onClick={(e) => {console.log(e)}}>+ Add tag</button>
