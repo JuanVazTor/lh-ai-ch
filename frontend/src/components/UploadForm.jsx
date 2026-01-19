@@ -8,6 +8,12 @@ function UploadForm() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    
+    if (file.type !== 'application/pdf') {
+      setError(`Only PDF (application/pdf) are valid. Current file type "${file.type}".`)
+      return;
+    }
+
     if (!file) return
 
     try {
@@ -16,9 +22,10 @@ function UploadForm() {
       await uploadDocument(file)
       setFile(null)
       e.target.reset()
-      window.location.reload()
+      window.location.reload() // change to use useEffect
     } catch (err) {
-      setError('Failed to upload document')
+      console.log('error', err)
+      setError(err.message)
     } finally {
       setUploading(false)
     }

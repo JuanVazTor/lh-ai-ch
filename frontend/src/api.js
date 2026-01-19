@@ -7,7 +7,11 @@ export async function uploadDocument(file) {
     method: 'POST',
     body: formData,
   });
-  return response.json();
+  const responseJSON = await response.json();
+  if (!response.ok) {
+    throw new Error(responseJSON.detail)
+  }
+  return responseJSON;
 }
 
 export async function getDocuments() {

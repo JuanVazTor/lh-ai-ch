@@ -19,6 +19,9 @@ async def upload_document(file: UploadFile, db: AsyncSession = Depends(get_db)):
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
     file_path = os.path.join(settings.UPLOAD_DIR, file.filename)
 
+    if (file.content_type != 'application/pdf'):
+        raise HTTPException(status_code=400, detail=f"Only 'application/pdf' type is supported.")
+
     with open(file_path, "wb") as f:
         content = await file.read()
         f.write(content)
@@ -52,7 +55,7 @@ async def upload_document(file: UploadFile, db: AsyncSession = Depends(get_db)):
         await db.commit()
         
         return {"id": document.id, "filename": document.filename}
-        
+    ## TODO: resolve code duplication?
     except PDFProcessingError as e:
         processing_status.status = "failed"
         processing_status.error_message = str(e)
