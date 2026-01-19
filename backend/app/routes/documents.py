@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models import Document, ProcessingStatus
 from app.schemas import DocumentResponse, DocumentDetail
-from app.services.pdf_processor import extract_text_from_pdf
+from app.services.pdf_processor import PDFProcessingError, extract_text_from_pdf
 from app.config import settings
 
 router = APIRouter()
@@ -24,27 +24,48 @@ async def upload_document(file: UploadFile, db: AsyncSession = Depends(get_db)):
         f.write(content)
 
     file_size = len(content)
-    text_content, page_count = await extract_text_from_pdf(file_path)
-
     document = Document(
         filename=file.filename,
-        content=text_content,
+        content=None,
         file_size=file_size,
-        page_count=page_count,
+        page_count=None,
     )
     db.add(document)
-    await db.commit()
-    await db.refresh(document)
+    await db.flush()
 
     processing_status = ProcessingStatus(
         document_id=document.id,
-        status="completed",
+        status="processing",
         processed_at=datetime.utcnow(),
     )
     db.add(processing_status)
-    await db.commit()
+    await db.flush()
 
-    return {"id": document.id, "filename": document.filename}
+    try:
+        text_content, page_count = await extract_text_from_pdf(file_path)
+        document.content = text_content
+        document.page_count = page_count
+    
+        processing_status.status = "completed"
+        processing_status.processed_at = datetime.utcnow()
+        
+        await db.commit()
+        
+        return {"id": document.id, "filename": document.filename}
+        
+    except PDFProcessingError as e:
+        processing_status.status = "failed"
+        processing_status.error_message = str(e)
+        processing_status.processed_at = datetime.utcnow()
+        await db.commit()
+        
+        raise HTTPException(status_code=422, detail=f"Failed to process PDF: {str(e)}")
+    except Exception as e:
+        processing_status.status = "failed"
+        processing_status.error_message = str(e)
+        processing_status.processed_at = datetime.utcnow()
+        await db.commit()
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.get("/documents")
