@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { uploadDocument } from '../api'
 
-function UploadForm() {
+function UploadForm({ onUploadSuccess }) {
   const [file, setFile] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState(null)
@@ -22,9 +22,8 @@ function UploadForm() {
       await uploadDocument(file)
       setFile(null)
       e.target.reset()
-      window.location.reload() // change to use useEffect
+      onUploadSuccess?.()
     } catch (err) {
-      console.log('error', err)
       setError(err.message)
     } finally {
       setUploading(false)
