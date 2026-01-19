@@ -1,3 +1,4 @@
+from multiprocessing import Process
 import os
 from datetime import datetime
 
@@ -75,16 +76,16 @@ async def upload_document(file: UploadFile, db: AsyncSession = Depends(get_db)):
 @router.get("/documents")
 async def list_documents(db: AsyncSession = Depends(get_db)):
     result = await db.execute(
-        select(Document).options(selectinload(Document.tags))
+        select(Document)
+        .options(
+            selectinload(Document.tags),
+            selectinload(Document.processing_status),
+        )
     )
     documents = result.scalars().all()
 
     response = []
     for doc in documents:
-        status_result = await db.execute(
-            select(ProcessingStatus).where(ProcessingStatus.document_id == doc.id)
-        )
-        status = status_result.scalar_one_or_none()
         response.append(
             DocumentResponse(
                 id=doc.id,
@@ -92,7 +93,7 @@ async def list_documents(db: AsyncSession = Depends(get_db)):
                 file_size=doc.file_size,
                 page_count=doc.page_count,
                 tags=doc.tags,
-                status=status.status if status else "unknown",
+                status=(doc.processing_status.status if doc.processing_status and doc.processing_status.status else "unknown"),
                 created_at=doc.created_at,
             )
         )
