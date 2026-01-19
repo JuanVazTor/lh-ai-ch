@@ -1,6 +1,19 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { getAvailableTags } from '../api';
 
 function DocumentList({ documents, loading, error }) {
+  const [tags, setTags] = useState([]);
+
+  const loadTags = async () => {
+    const tags = await getAvailableTags();
+    setTags(tags)
+  }
+
+  useEffect(() => {
+    loadTags()
+  }, [])
+
   if (loading) {
     return <div className="loading">Loading documents...</div>
   }
@@ -12,6 +25,12 @@ function DocumentList({ documents, loading, error }) {
   return (
     <div className="document-list">
       <h2>Documents</h2>
+      <div className="document-list-filters">
+        <h3>Filters</h3>
+        {/* <select name="tags-select" id="tag-select" multiple>
+          {tags.length && tags.map(tag => <option key={tag.id} value={tag.id}>{tag.label}</option>)}
+        </select> */}
+      </div>
       {documents.length === 0 ? (
         <div className="empty-state">
           No documents uploaded yet. Upload a PDF to get started.
