@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,9 +9,15 @@ router = APIRouter()
 
 
 @router.get("/search")
-async def search_documents(q: str, db: AsyncSession = Depends(get_db)):
-    query = text(f"SELECT id, filename, content FROM documents WHERE content ILIKE '%{q}%'")
-    result = await db.execute(query)
+async def search_documents(
+    q: str = Query(..., min_length=1, max_length=200),
+    db: AsyncSession = Depends(get_db),
+):
+    escaped_q = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    query = text(
+        "SELECT id, filename, content FROM documents WHERE content ILIKE :pattern"
+    )
+    result = await db.execute(query, {"pattern": f"%{escaped_q}%"})
     rows = result.fetchall()
 
     results = []
