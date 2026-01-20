@@ -116,7 +116,10 @@ docproc/
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string | See docker-compose.yml |
+| `DATABASE_URL` | PostgreSQL connection string (supports `postgres://`, `postgresql://`, and `postgresql+asyncpg://` formats) | `postgresql+asyncpg://postgres:postgres@localhost:5432/docproc` |
+| `SECRET_KEY` | Application secret key | `my-super-secret-key-do-not-share` |
+| `UPLOAD_DIR` | Temporary directory for file uploads | `/tmp/docproc_uploads` |
+| `MAX_UPLOAD_BYTES` | Maximum upload file size in bytes | `20971520` (20 MB) |
 
 ### Frontend
 
