@@ -206,6 +206,7 @@ body {
   top: 100%;
   right: 0;
   background: white;
+  color: #2c3e50;
   border-radius: 4px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   width: 400px;
@@ -257,4 +258,111 @@ body {
   text-align: center;
   padding: 3rem;
   color: #7f8c8d;
+}
+
+@media (max-width: 768px) {
+  .header {
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .header h1 {
+    font-size: 1.25rem;
+  }
+
+  .search-container {
+    width: 100%;
+  }
+
+  .search-bar {
+    width: 100%;
+    display: flex;
+  }
+
+  .search-bar input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-bar button {
+    flex-shrink: 0;
+  }
+
+  .search-results {
+    width: 100%;
+    left: 0;
+    right: 0;
+  }
+
+  .main {
+    padding: 1rem;
+  }
+
+  .upload-form {
+    padding: 1rem;
+  }
+
+  .upload-form form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .upload-form input[type="file"] {
+    margin-right: 0;
+    width: 100%;
+  }
+
+  .upload-form button {
+    width: 100%;
+  }
+
+  .document-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .document-detail {
+    padding: 1rem;
+  }
+
+  .document-detail .actions {
+    flex-direction: column;
+  }
+
+  .document-detail button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .header {
+    padding: 1rem;
+  }
+
+  .header nav {
+    width: 100%;
+  }
+
+  .search-bar input {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    width: 100%;
+  }
+
+  .search-bar button {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .upload-form h2,
+  .document-list h2 {
+    font-size: 1.1rem;
+  }
+
+  .document-detail .content {
+    font-size: 0.75rem;
+  }
 }
