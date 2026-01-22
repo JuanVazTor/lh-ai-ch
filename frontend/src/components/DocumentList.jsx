@@ -1,20 +1,35 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { getDocuments } from '../api'
+import { getDocuments, getTags } from '../api'
 
 function DocumentList() {
   const [documents, setDocuments] = useState([])
+  const [tags, setTags] = useState([])
+  const [selectedTag, setSelectedTag] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    loadDocuments()
+    loadTags()
   }, [])
+
+  useEffect(() => {
+    loadDocuments()
+  }, [selectedTag])
+
+  async function loadTags() {
+    try {
+      const data = await getTags()
+      setTags(data)
+    } catch (err) {
+      console.error('Failed to load tags:', err)
+    }
+  }
 
   async function loadDocuments() {
     try {
       setLoading(true)
-      const data = await getDocuments()
+      const data = await getDocuments(selectedTag)
       setDocuments(data)
     } catch (err) {
       setError('Failed to load documents')
@@ -33,10 +48,35 @@ function DocumentList() {
 
   return (
     <div className="document-list">
-      <h2>Documents</h2>
+      <div className="document-list-header">
+        <h2>Documents</h2>
+        {tags.length > 0 && (
+          <div className="tag-filter">
+            <select
+              value={selectedTag || ''}
+              onChange={(e) => setSelectedTag(e.target.value || null)}
+            >
+              <option value="">All tags</option>
+              {tags.map(tag => (
+                <option key={tag.id} value={tag.name}>{tag.name}</option>
+              ))}
+            </select>
+            {selectedTag && (
+              <button
+                className="clear-filter-btn"
+                onClick={() => setSelectedTag(null)}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        )}
+      </div>
       {documents.length === 0 ? (
         <div className="empty-state">
-          No documents uploaded yet. Upload a PDF to get started.
+          {selectedTag
+            ? `No documents with tag "${selectedTag}".`
+            : 'No documents uploaded yet. Upload a PDF to get started.'}
         </div>
       ) : (
         documents.map(doc => (
@@ -46,6 +86,19 @@ function DocumentList() {
               <div className="document-meta">
                 {doc.page_count} pages | {formatFileSize(doc.file_size)} | {doc.status}
               </div>
+              {doc.tags && doc.tags.length > 0 && (
+                <div className="document-tags">
+                  {doc.tags.map(tag => (
+                    <span
+                      key={tag.id}
+                      className={`tag ${selectedTag === tag.name ? 'tag-active' : ''}`}
+                      onClick={() => setSelectedTag(tag.name)}
+                    >
+                      {tag.name}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="document-meta">
               {new Date(doc.created_at).toLocaleDateString()}

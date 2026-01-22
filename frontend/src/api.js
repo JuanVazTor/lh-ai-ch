@@ -24,8 +24,11 @@ export async function uploadDocument(file) {
   return response.json();
 }
 
-export async function getDocuments() {
-  const response = await fetch(`${API_BASE}/documents`);
+export async function getDocuments(tagFilter = null) {
+  const url = tagFilter
+    ? `${API_BASE}/documents?tag=${encodeURIComponent(tagFilter)}`
+    : `${API_BASE}/documents`;
+  const response = await fetch(url);
   if (!response.ok) {
     throw new Error(await parseError(response));
   }
@@ -52,6 +55,35 @@ export async function deleteDocument(id) {
 
 export async function searchDocuments(query) {
   const response = await fetch(`${API_BASE}/search?q=${encodeURIComponent(query)}`);
+  if (!response.ok) {
+    throw new Error(await parseError(response));
+  }
+  return response.json();
+}
+
+export async function getTags() {
+  const response = await fetch(`${API_BASE}/tags`);
+  if (!response.ok) {
+    throw new Error(await parseError(response));
+  }
+  return response.json();
+}
+
+export async function addTagToDocument(documentId, tagName) {
+  const response = await fetch(
+    `${API_BASE}/documents/${documentId}/tags?tag_name=${encodeURIComponent(tagName)}`,
+    { method: 'POST' }
+  );
+  if (!response.ok) {
+    throw new Error(await parseError(response));
+  }
+  return response.json();
+}
+
+export async function removeTagFromDocument(documentId, tagId) {
+  const response = await fetch(`${API_BASE}/documents/${documentId}/tags/${tagId}`, {
+    method: 'DELETE',
+  });
   if (!response.ok) {
     throw new Error(await parseError(response));
   }

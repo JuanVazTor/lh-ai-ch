@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getDocument, deleteDocument } from '../api'
+import { getDocument, deleteDocument, addTagToDocument, removeTagFromDocument } from '../api'
 
 function DocumentDetail() {
   const { id } = useParams()
@@ -8,6 +8,8 @@ function DocumentDetail() {
   const [document, setDocument] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [newTag, setNewTag] = useState('')
+  const [tagError, setTagError] = useState(null)
 
   useEffect(() => {
     loadDocument()
@@ -37,6 +39,31 @@ function DocumentDetail() {
     }
   }
 
+  async function handleAddTag(e) {
+    e.preventDefault()
+    const tagName = newTag.trim()
+    if (!tagName) return
+
+    try {
+      setTagError(null)
+      await addTagToDocument(id, tagName)
+      setNewTag('')
+      await loadDocument()
+    } catch (err) {
+      setTagError(err?.message || 'Failed to add tag')
+    }
+  }
+
+  async function handleRemoveTag(tagId) {
+    try {
+      setTagError(null)
+      await removeTagFromDocument(id, tagId)
+      await loadDocument()
+    } catch (err) {
+      setTagError(err?.message || 'Failed to remove tag')
+    }
+  }
+
   if (loading) {
     return <div className="loading">Loading document...</div>
   }
@@ -58,6 +85,40 @@ function DocumentDetail() {
         <p>Size: {formatFileSize(document.file_size)}</p>
         <p>Uploaded: {new Date(document.created_at).toLocaleString()}</p>
       </div>
+
+      <div className="tags-section">
+        <h3>Tags</h3>
+        {tagError && <div className="error">{tagError}</div>}
+        <div className="document-tags">
+          {document.tags && document.tags.length > 0 ? (
+            document.tags.map(tag => (
+              <span key={tag.id} className="tag tag-removable">
+                {tag.name}
+                <button
+                  className="tag-remove-btn"
+                  onClick={() => handleRemoveTag(tag.id)}
+                  title="Remove tag"
+                >
+                  x
+                </button>
+              </span>
+            ))
+          ) : (
+            <span className="no-tags">No tags yet</span>
+          )}
+        </div>
+        <form className="add-tag-form" onSubmit={handleAddTag}>
+          <input
+            type="text"
+            placeholder="Add a tag..."
+            value={newTag}
+            onChange={(e) => setNewTag(e.target.value)}
+            maxLength={100}
+          />
+          <button type="submit" disabled={!newTag.trim()}>Add</button>
+        </form>
+      </div>
+
       <h3>Extracted Content</h3>
       <div className="content">
         {document.content || 'No content extracted'}
