@@ -18,7 +18,7 @@ function UploadForm() {
       e.target.reset()
       window.location.reload()
     } catch (err) {
-      setError('Failed to upload document')
+      setError(err?.message || 'Failed to upload document')
     } finally {
       setUploading(false)
     }
@@ -31,7 +31,23 @@ function UploadForm() {
       <form onSubmit={handleSubmit}>
         <input
           type="file"
-          onChange={(e) => setFile(e.target.files[0])}
+          accept="application/pdf,.pdf"
+          onChange={(e) => {
+            const next = e.target.files?.[0] || null
+            setError(null)
+            setFile(null)
+            if (!next) return
+
+            const nameOk = (next.name || '').toLowerCase().endsWith('.pdf')
+            const typeOk = (next.type || '').toLowerCase() === 'application/pdf'
+            if (!nameOk && !typeOk) {
+              setError('Only PDF files are supported')
+              e.target.value = ''
+              return
+            }
+
+            setFile(next)
+          }}
           disabled={uploading}
         />
         <button type="submit" disabled={!file || uploading}>
