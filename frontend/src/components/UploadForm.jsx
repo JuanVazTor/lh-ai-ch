@@ -1,13 +1,19 @@
 import { useState } from 'react'
 import { uploadDocument } from '../api'
 
-function UploadForm() {
+function UploadForm({ onUploadSuccess }) {
   const [file, setFile] = useState(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState(null)
 
   async function handleSubmit(e) {
     e.preventDefault()
+    
+    if (file.type !== 'application/pdf') {
+      setError(`Only PDF (application/pdf) are valid. Current file type "${file.type}".`)
+      return;
+    }
+
     if (!file) return
 
     try {
@@ -16,9 +22,9 @@ function UploadForm() {
       await uploadDocument(file)
       setFile(null)
       e.target.reset()
-      window.location.reload()
+      onUploadSuccess?.()
     } catch (err) {
-      setError('Failed to upload document')
+      setError(err.message)
     } finally {
       setUploading(false)
     }
